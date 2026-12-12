@@ -61,7 +61,7 @@ env:
   # latest release). Keep it at the version of the dev shell, which takes
   # golangci-lint from nixpkgs (a nixpkgs bump can move it), or CI and the
   # Nix workflow's `just lint-go` lint with different rules.
-  GOLANGCI_LINT_VERSION: v2.14.0
+  GOLANGCI_LINT_VERSION: v2.16.0
   # The version release.yml releases with; keep both in sync.
   GORELEASER_VERSION: v2.18.2
   NODE_VERSION: "24"

@@ -490,7 +490,8 @@ stays as restricted as with a higher port.
 
 For computers without NixOS or without root: `lucid.homeModules.default` runs
 Lucid under your own user, as a systemd user service on Linux and a launchd
-agent on macOS, started when you log in:
+agent on macOS, started when you log in. On macOS it needs Apple silicon: the
+flake follows NixOS 26.11, which no longer supports Intel Macs.
 
 ```nix
 home-manager.lib.homeManagerConfiguration {

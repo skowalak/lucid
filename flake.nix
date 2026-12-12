@@ -1,17 +1,17 @@
 {
   description = "Lucid, a self-hostable CalDAV web client";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs =
     { self, nixpkgs }:
     let
       inherit (nixpkgs) lib;
 
+      # No x86_64-darwin: nixpkgs dropped Intel Macs with NixOS 26.11.
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
@@ -63,11 +63,12 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           # Everything the justfile and CI use. The stdenv C compiler lets
-          # `just test` keep the race detector (cgo).
+          # `just test` keep the race detector (cgo). Go is the line of
+          # go.mod, as in CI and nix/package.nix, not nixpkgs' default go.
           packages =
             with pkgs;
             [
-              go
+              go_1_26
               golangci-lint
               goreleaser
               jq

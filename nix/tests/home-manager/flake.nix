@@ -8,7 +8,7 @@
     lucid.url = "path:../../..";
     nixpkgs.follows = "lucid/nixpkgs";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "lucid/nixpkgs";
     };
   };
@@ -23,10 +23,10 @@
     let
       inherit (nixpkgs) lib;
 
+      # The systems of Lucid's flake.
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 

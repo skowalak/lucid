@@ -1,7 +1,7 @@
 # The single lucid binary with the embedded frontend, built like `just build`.
 {
   lib,
-  buildGoModule,
+  buildGo126Module,
   stdenvNoCC,
   fetchPnpmDeps,
   pnpmConfigHook,
@@ -69,7 +69,11 @@ let
     '';
   });
 in
-buildGoModule {
+# The Go line of go.mod, which the release builds use too (go-version-file in
+# release.yml). nixpkgs' default buildGoModule follows the newest Go line
+# instead, so a NixOS release would move the Nix build to another Go than
+# the archives, packages and container image; move this with go.mod.
+buildGo126Module {
   pname = "lucid";
   inherit version;
 
