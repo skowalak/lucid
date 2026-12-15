@@ -29,10 +29,13 @@ function renderAgenda(events: CalItem[], colorsOf: ColorsOf) {
 }
 
 describe('AgendaView', () => {
-  // jsdom has no layout, and the virtualizer renders no rows in a scroll element 0 px high.
+  // jsdom has no layout, and the virtualizer renders no rows in a scroll element 0 px high. It sizes that element by
+  // clientWidth/clientHeight (virtual-core before 3.19 by offsetWidth/offsetHeight), which live on Element.prototype.
   beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800)
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(600)
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600)
   })
 
   afterEach(() => {

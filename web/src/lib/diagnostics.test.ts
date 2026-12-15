@@ -212,7 +212,7 @@ describe('corruptedForReport', () => {
   it('drops Zod messages from corrupted items', () => {
     const schema = z.object({
       id: z.string(),
-      title: z.string().refine(() => false, { message: 'zz-canary is not allowed' }),
+      title: z.string().refine(() => false, { error: 'zz-canary is not allowed' }),
       nested: z.object({ n: z.number() }),
     })
     const { corrupted: items } = parseList(schema, [{ id: 'x', title: 'zz-canary', nested: { n: 'zz-canary' } }], 'cal')

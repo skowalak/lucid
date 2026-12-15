@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { addDays, format, nextMonday } from 'date-fns'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -148,6 +148,8 @@ describe('DuePicker', () => {
     fireEvent.pointerDown(document.body)
     expect(time).toHaveFocus()
     fireEvent.click(document.body)
+    // On a click no user made, as this one, it closes only a microtask later.
+    await act(() => new Promise((resolve) => setTimeout(resolve)))
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ due: at(1, '18:40'), dueAllDay: false }))
     expect(dialog).not.toBeInTheDocument()

@@ -92,7 +92,7 @@ export const eventSchema = z
     undoToken: z.string().nullish(),
   })
   .refine((e) => Date.parse(e.end) >= Date.parse(e.start), {
-    message: 'end must not be before start',
+    error: 'end must not be before start',
     path: ['end'],
   })
 export type ApiEvent = z.infer<typeof eventSchema>

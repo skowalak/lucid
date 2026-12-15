@@ -395,15 +395,18 @@ describe('CreatePopover', () => {
     const draft = document.createElement('div')
     draft.dataset.draft = ''
     document.body.append(draft)
-    // Radix listens for presses beside it only from a timer queued at the opening, and closes on their click.
-    await act(() => new Promise((resolve) => setTimeout(resolve)))
-    const press = (target: Element) => {
+    // Radix listens for presses beside it only from a timer queued at the opening, and closes on their click: on a
+    // click no user made, as here, only a microtask later, so each press waits a tick before it is checked.
+    const tick = () => act(() => new Promise((resolve) => setTimeout(resolve)))
+    await tick()
+    const press = async (target: Element) => {
       fireEvent.pointerDown(target)
       fireEvent.click(target)
+      await tick()
     }
-    press(draft)
+    await press(draft)
     expect(useUi.getState().create).not.toBeNull()
-    press(document.body)
+    await press(document.body)
     expect(useUi.getState().create).toBeNull()
   })
 

@@ -477,9 +477,13 @@ describe('OverflowPopover', () => {
     })
 
     it('draws it in its own color in a list long enough to be virtualized too', async () => {
-      // jsdom has no layout, and the virtualizer renders no rows in a scroll element 0 px high.
+      // jsdom has no layout, and the virtualizer renders no rows in a scroll element 0 px high. It sizes that element
+      // by clientWidth/clientHeight (virtual-core before 3.19 by offsetWidth/offsetHeight), which live on
+      // Element.prototype.
       vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240)
       vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(288)
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(240)
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(288)
       const filler = Array.from({ length: VIRTUALIZE_THRESHOLD }, (_, i) =>
         toCalEvent(apiEvent({ id: `m${i}`, key: `m${i}`, title: `Event ${i}` })),
       )
