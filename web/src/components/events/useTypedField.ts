@@ -1,5 +1,6 @@
 import {
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
   type ChangeEvent,
@@ -114,8 +115,10 @@ export function useTypedField(o: {
   const [open, setOpen] = useState(false)
   const [lastRead, setLastRead] = useState(canonical(value) ? value : '')
   if (canonical(value) && value !== lastRead) setLastRead(value)
-  // Select all once the text the render shows is in the input.
-  const selectAll = useRef(false)
+  // Select all once the text the render shows is in the input. A count, not a flag in a ref: every request renders,
+  // also one in a batch that leaves every other state as it was (the field left and focused again in one step), where
+  // React skips the render and its effects, and the next keystroke's render would select what it typed instead.
+  const [selectAll, requestSelectAll] = useReducer((n: number) => n + 1, 0)
   // A press that focuses the field: its release selects all, as browsers place the caret there.
   const pressFocus = useRef(false)
 
@@ -127,10 +130,9 @@ export function useTypedField(o: {
   const preview = trimmed === '' ? (optional ? '' : null) : read(trimmed)
 
   useLayoutEffect(() => {
-    if (!selectAll.current) return
-    selectAll.current = false
+    if (selectAll === 0) return
     if (ref.current === document.activeElement) ref.current?.select()
-  })
+  }, [selectAll])
 
   // A fieldset around the field can disable it, which no prop says: then nothing opens its popover, so nothing is
   // picked there either, as on a series Lucid can only keep or remove (FR-17).
@@ -148,7 +150,7 @@ export function useTypedField(o: {
   const restore = () => {
     setOpen(false)
     setDraft(null)
-    selectAll.current = true
+    requestSelectAll()
   }
 
   const commit = (via: CommitVia, picked?: string) => {
@@ -165,7 +167,7 @@ export function useTypedField(o: {
     }
     if (next !== value) onChange(next, via)
     setDraft({ text: shown(next, editText), edited: false })
-    selectAll.current = true
+    requestSelectAll()
   }
 
   const leave = (next: EventTarget | null) => {
@@ -185,7 +187,7 @@ export function useTypedField(o: {
     onFocus: () => {
       setFocused(true)
       setDraft(null)
-      selectAll.current = true
+      requestSelectAll()
     },
     onBlur: (e: FocusEvent<HTMLInputElement>) => {
       leave(e.relatedTarget)

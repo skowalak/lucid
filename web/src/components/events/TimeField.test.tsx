@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { de } from 'date-fns/locale/de'
 import { enUS } from 'date-fns/locale/en-US'
@@ -80,6 +80,21 @@ describe('TimeField (FR-09)', () => {
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, '9:00 AM'.length])
     await user.keyboard('1')
     expect(input).toHaveValue('1')
+  })
+
+  it('selects all text when the focus leaves and comes back in one step, not on the next keystroke', async () => {
+    const { user, input } = setup()
+    await user.tab()
+    input.setSelectionRange(1, 1)
+    // As a picker around that keeps the focus in the field does (FR-14): left and focused again in one batch, which
+    // leaves every state of the field as it was.
+    act(() => {
+      input.blur()
+      input.focus()
+    })
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, '9:00 AM'.length])
+    await user.keyboard('6:40')
+    expect(input).toHaveValue('6:40')
   })
 
   it('offers half hours', async () => {
